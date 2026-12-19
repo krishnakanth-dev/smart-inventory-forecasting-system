@@ -1,4 +1,4 @@
-\# Smart Inventory Forecasting System (SIFS)
+﻿# Smart Inventory Forecasting System (SIFS)
 
 
 
@@ -6,7 +6,7 @@ An AI/ML-powered inventory management and demand forecasting application designe
 
 
 
-\## Overview
+## Overview
 
 
 
@@ -22,99 +22,140 @@ The application combines inventory management features with data-driven demand f
 
 
 
-\## Key Features
+## Key Features
 
 
 
-\### 1. Dashboard
+### 1. Dashboard
 
-\- View important business and inventory information.
+- View important business and inventory information.
 
-\- Monitor sales and inventory performance.
+- Monitor sales and inventory performance.
 
-\- Identify products that need attention.
-
-
-
-\### 2. Product Management
-
-\- Add, update, and manage products.
-
-\- Maintain product prices and supplier information.
-
-\- Organize products by category.
+- Identify products that need attention.
 
 
 
-\### 3. Inventory Management
+### 2. Product Management
 
-\- Monitor available stock.
+- Add, update, and manage products.
 
-\- Track inventory levels.
+- Maintain product prices and supplier information.
 
-\- Identify low-stock products.
-
-
-
-\### 4. Sales Management
-
-\- Record daily sales.
-
-\- Import historical sales data.
-
-\- Validate sales data completeness before forecasting.
+- Organize products by category.
 
 
 
-\### 5. AI/ML Demand Forecasting
+### 3. Inventory Management
 
-\- Train machine learning models using verified historical sales data.
+- Monitor available stock.
 
-\- Forecast product demand for 7, 14, or 30 days.
+- Track inventory levels.
 
-\- Use historical demand patterns and time-based features.
-
-\- Support products with limited historical data through similar-product demand information.
-
-\- Compare forecasting approaches and evaluate model performance.
+- Identify low-stock products.
 
 
 
-\### 6. Reorder Recommendations
+### 4. Sales Management
 
-\- Identify products that may need replenishment.
+- Record daily sales.
 
-\- Calculate suggested reorder quantities.
+- Import historical sales data.
 
-\- Consider demand, lead time, and safety stock.
-
-
-
-\### 7. Reports
-
-\- View business and inventory performance.
-
-\- Analyze sales and forecasting information.
-
-\- Export reports.
+- Validate sales data completeness before forecasting.
 
 
 
-\### 8. Authentication and Security
+### 5. AI/ML Demand Forecasting
 
-\- User registration and login.
+- Train machine learning models using verified historical sales data.
 
-\- JWT-based authentication.
+- Forecast product demand for 7, 14, or 30 days.
 
-\- Password reset through email.
+- Use historical demand patterns and time-based features.
 
-\- Password strength validation.
+- Support products with limited historical data through similar-product demand information.
 
-\- Login rate limiting.
+- Compare forecasting approaches and evaluate model performance.
 
 
 
-\## Technology Stack
+### 6. Reorder Recommendations
+
+- Identify products that may need replenishment.
+
+- Calculate suggested reorder quantities.
+
+- Consider demand, lead time, and safety stock.
+
+
+
+### 7. Reports
+
+- View business and inventory performance.
+
+- Analyze sales and forecasting information.
+
+- Export reports.
+
+
+
+### 8. Authentication and Security
+
+- User registration and login.
+
+- JWT-based authentication.
+
+- Password reset through email.
+
+- Password strength validation.
+
+- Login rate limiting.
+
+
+
+
+## Application Screenshots
+
+The following screenshots demonstrate the actual application interface and its major features.
+
+### 1. Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+### 2. Product Management
+
+![Products](screenshots/products.png)
+
+### 3. Inventory Management
+
+![Inventory](screenshots/inventory.png)
+
+### 4. Sales Management
+
+| Sales Overview | Sales Entry |
+|---|---|
+| ![Sales Summary](screenshots/sales-summary.png) | ![Sales Entry](screenshots/sales-entry.png) |
+
+![Sales History](screenshots/sales-history.png)
+
+### 5. AI/ML Demand Forecasting
+
+![Forecast Overview](screenshots/forecasts-overview.png)
+
+| Forecast Details | Forecast History |
+|---|---|
+| ![Forecast Details](screenshots/forecasts-details.png) | ![Forecast History](screenshots/forecasts-history.png) |
+
+### 6. Reorder Recommendations
+
+![Reorder](screenshots/reorder.png)
+
+### 7. Business Reports
+
+![Reports](screenshots/reports.png)
+
+## Technology Stack
 
 
 
@@ -144,7 +185,7 @@ The application combines inventory management features with data-driven demand f
 
 
 
-\## Machine Learning Approach
+## Machine Learning Approach
 
 
 
@@ -152,19 +193,19 @@ The forecasting module uses historical sales information to estimate future prod
 
 
 
-\### Data Preparation
+### Data Preparation
 
-\- Uses verified daily sales records.
+- Uses verified daily sales records.
 
-\- Includes confirmed zero-sales days.
+- Includes confirmed zero-sales days.
 
-\- Avoids treating unverified missing sales records as zero demand.
+- Avoids treating unverified missing sales records as zero demand.
 
-\- Checks historical data completeness before model training.
+- Checks historical data completeness before model training.
 
 
 
-\### Feature Engineering
+### Feature Engineering
 
 
 
@@ -172,23 +213,23 @@ The forecasting pipeline uses features such as:
 
 
 
-\- Previous-day demand.
+- Previous-day demand.
 
-\- Previous 2, 3, 7, and 14-day demand.
+- Previous 2, 3, 7, and 14-day demand.
 
-\- 7-day and 14-day rolling averages.
+- 7-day and 14-day rolling averages.
 
-\- Day of the week.
+- Day of the week.
 
-\- Day of the month.
+- Day of the month.
 
-\- Month and season.
+- Month and season.
 
-\- Weekend and month-start indicators.
+- Weekend and month-start indicators.
 
 
 
-\### Machine Learning Models
+### Machine Learning Models
 
 
 
@@ -196,11 +237,11 @@ The project includes:
 
 
 
-\- Linear Regression
+- Linear Regression
 
-\- Random Forest Regressor
+- Random Forest Regressor
 
-\- Gradient Boosting Regressor
+- Gradient Boosting Regressor
 
 
 
@@ -208,11 +249,11 @@ Forecasting uses historical demand patterns and evaluates model performance befo
 
 
 
-\*\*Historical data requirement:\*\* The current forecasting readiness workflow requires at least 35 days of verified historical data. The previous day's sales data must also be confirmed complete before forecasting.
+**Historical data requirement:** The current forecasting readiness workflow requires at least 35 days of verified historical data. The previous day's sales data must also be confirmed complete before forecasting.
 
 
 
-\## Project Structure
+## Project Structure
 
 
 
@@ -220,67 +261,67 @@ Forecasting uses historical demand patterns and evaluates model performance befo
 
 Smart-Inventory-Forecasting/
 
-│
+â”‚
 
-├── backend/
+â”œâ”€â”€ backend/
 
-│   ├── app/
+â”‚   â”œâ”€â”€ app/
 
-│   │   ├── ml/
+â”‚   â”‚   â”œâ”€â”€ ml/
 
-│   │   ├── models/
+â”‚   â”‚   â”œâ”€â”€ models/
 
-│   │   ├── routes/
+â”‚   â”‚   â”œâ”€â”€ routes/
 
-│   │   └── services/
+â”‚   â”‚   â””â”€â”€ services/
 
-│   │
+â”‚   â”‚
 
-│   ├── requirements.txt
+â”‚   â”œâ”€â”€ requirements.txt
 
-│   ├── run.py
+â”‚   â”œâ”€â”€ run.py
 
-│   └── .env.example
+â”‚   â””â”€â”€ .env.example
 
-│
+â”‚
 
-├── frontend/
+â”œâ”€â”€ frontend/
 
-│   ├── public/
+â”‚   â”œâ”€â”€ public/
 
-│   ├── src/
+â”‚   â”œâ”€â”€ src/
 
-│   │   ├── assets/
+â”‚   â”‚   â”œâ”€â”€ assets/
 
-│   │   ├── components/
+â”‚   â”‚   â”œâ”€â”€ components/
 
-│   │   ├── context/
+â”‚   â”‚   â”œâ”€â”€ context/
 
-│   │   ├── pages/
+â”‚   â”‚   â”œâ”€â”€ pages/
 
-│   │   └── services/
+â”‚   â”‚   â””â”€â”€ services/
 
-│   │
+â”‚   â”‚
 
-│   ├── package.json
+â”‚   â”œâ”€â”€ package.json
 
-│   └── .env.example
+â”‚   â””â”€â”€ .env.example
 
-│
+â”‚
 
-├── database\_schema.sql
+â”œâ”€â”€ database\_schema.sql
 
-└── README.md
+â””â”€â”€ README.md
 
 ```
 
 
 
-\## Installation and Setup
+## Installation and Setup
 
 
 
-\### Prerequisites
+### Prerequisites
 
 
 
@@ -288,17 +329,17 @@ Install the following:
 
 
 
-\- Python 3.13 or compatible Python version.
+- Python 3.13 or compatible Python version.
 
-\- Node.js and npm.
+- Node.js and npm.
 
-\- MySQL 8.0 or compatible MySQL version.
+- MySQL 8.0 or compatible MySQL version.
 
-\- Git.
+- Git.
 
 
 
-\### 1. Clone the Repository
+### 1. Clone the Repository
 
 
 
@@ -316,7 +357,7 @@ Replace the repository URL with your actual GitHub repository URL.
 
 
 
-\### 2. Set Up the MySQL Database
+### 2. Set Up the MySQL Database
 
 
 
@@ -336,11 +377,11 @@ Import `database\_schema.sql` into this newly created database.
 
 
 
-\*\*Important:\*\* The supplied SQL schema contains `DROP TABLE IF EXISTS` statements. Import it only into a fresh, empty database. Do not import it into an existing database containing important information.
+**Important:** The supplied SQL schema contains `DROP TABLE IF EXISTS` statements. Import it only into a fresh, empty database. Do not import it into an existing database containing important information.
 
 
 
-\### 3. Set Up the Backend
+### 3. Set Up the Backend
 
 
 
@@ -408,27 +449,27 @@ Open `backend/.env` and configure your own values:
 
 
 
-\- `SECRET\_KEY`
+- `SECRET\_KEY`
 
-\- `JWT\_SECRET\_KEY`
+- `JWT\_SECRET\_KEY`
 
-\- `DB\_HOST`
+- `DB\_HOST`
 
-\- `DB\_PORT`
+- `DB\_PORT`
 
-\- `DB\_USER`
+- `DB\_USER`
 
-\- `DB\_PASSWORD`
+- `DB\_PASSWORD`
 
-\- `DB\_NAME`
+- `DB\_NAME`
 
-\- `DB\_TEST\_NAME`
+- `DB\_TEST\_NAME`
 
-\- `MAIL\_USERNAME`
+- `MAIL\_USERNAME`
 
-\- `MAIL\_PASSWORD`
+- `MAIL\_PASSWORD`
 
-\- `FRONTEND\_URL`
+- `FRONTEND\_URL`
 
 
 
@@ -474,7 +515,7 @@ The Flask backend runs at:
 
 
 
-\### 4. Set Up the Frontend
+### 4. Set Up the Frontend
 
 
 
@@ -546,7 +587,7 @@ The frontend runs at:
 
 
 
-\## Running the Application
+## Running the Application
 
 
 
@@ -568,7 +609,7 @@ Open the frontend address in your browser to access the application.
 
 
 
-\## Testing
+## Testing
 
 
 
@@ -576,19 +617,19 @@ The backend includes test scripts covering:
 
 
 
-\- Forecasting pipeline.
+- Forecasting pipeline.
 
-\- Historical data verification.
+- Historical data verification.
 
-\- Sales completeness validation.
+- Sales completeness validation.
 
-\- Forecast storage safety.
+- Forecast storage safety.
 
-\- Machine learning features.
+- Machine learning features.
 
-\- Reorder recommendations.
+- Reorder recommendations.
 
-\- Forecast API validation.
+- Forecast API validation.
 
 
 
@@ -612,43 +653,43 @@ Some test scripts require a correctly configured test database. Review their dat
 
 
 
-\## Security Notes
+## Security Notes
 
 
 
-\- Never commit `.env` files or real credentials.
+- Never commit `.env` files or real credentials.
 
-\- Use separate databases for testing and normal application use.
+- Use separate databases for testing and normal application use.
 
-\- Generate unique secret keys for your installation.
+- Generate unique secret keys for your installation.
 
-\- Do not expose development server debug mode in production.
+- Do not expose development server debug mode in production.
 
-\- Use HTTPS and production-appropriate server configuration when deploying.
-
-
-
-\## Future Improvements
+- Use HTTPS and production-appropriate server configuration when deploying.
 
 
 
-\- Cloud deployment.
-
-\- Advanced forecasting model optimization.
-
-\- More comprehensive business analytics.
-
-\- Automated inventory notifications.
-
-\- Additional supplier management capabilities.
+## Future Improvements
 
 
 
-\## Author
+- Cloud deployment.
+
+- Advanced forecasting model optimization.
+
+- More comprehensive business analytics.
+
+- Automated inventory notifications.
+
+- Additional supplier management capabilities.
 
 
 
-\*\*Kavali Krishna Kanth\*\*
+## Author
+
+
+
+**Kavali Krishna Kanth**
 
 
 
@@ -660,7 +701,7 @@ LinkedIn: https://linkedin.com/in/k-krishna-kanth-248b6835a
 
 
 
-\## License
+## License
 
 
 
