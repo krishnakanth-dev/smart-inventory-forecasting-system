@@ -255,67 +255,33 @@ Forecasting uses historical demand patterns and evaluates model performance befo
 
 ## Project Structure
 
-
-
 ```text
-
 Smart-Inventory-Forecasting/
-
-â”‚
-
-â”œâ”€â”€ backend/
-
-â”‚   â”œâ”€â”€ app/
-
-â”‚   â”‚   â”œâ”€â”€ ml/
-
-â”‚   â”‚   â”œâ”€â”€ models/
-
-â”‚   â”‚   â”œâ”€â”€ routes/
-
-â”‚   â”‚   â””â”€â”€ services/
-
-â”‚   â”‚
-
-â”‚   â”œâ”€â”€ requirements.txt
-
-â”‚   â”œâ”€â”€ run.py
-
-â”‚   â””â”€â”€ .env.example
-
-â”‚
-
-â”œâ”€â”€ frontend/
-
-â”‚   â”œâ”€â”€ public/
-
-â”‚   â”œâ”€â”€ src/
-
-â”‚   â”‚   â”œâ”€â”€ assets/
-
-â”‚   â”‚   â”œâ”€â”€ components/
-
-â”‚   â”‚   â”œâ”€â”€ context/
-
-â”‚   â”‚   â”œâ”€â”€ pages/
-
-â”‚   â”‚   â””â”€â”€ services/
-
-â”‚   â”‚
-
-â”‚   â”œâ”€â”€ package.json
-
-â”‚   â””â”€â”€ .env.example
-
-â”‚
-
-â”œâ”€â”€ database\_schema.sql
-
-â””â”€â”€ README.md
-
+|
++-- backend/
+|   +-- app/
+|   |   +-- ml/
+|   |   +-- models/
+|   |   +-- routes/
+|   |   +-- services/
+|   +-- requirements.txt
+|   +-- run.py
+|   +-- .env.example
+|
++-- frontend/
+|   +-- public/
+|   +-- src/
+|   |   +-- assets/
+|   |   +-- components/
+|   |   +-- context/
+|   |   +-- pages/
+|   |   +-- services/
+|   +-- package.json
+|   +-- .env.example
+|
++-- database_schema.sql
++-- README.md
 ```
-
-
 
 ## Installation and Setup
 
@@ -353,7 +319,6 @@ cd Smart-Inventory-Forecasting
 
 
 
-Replace the repository URL with your actual GitHub repository URL.
 
 
 
@@ -367,13 +332,13 @@ Create a new, empty MySQL database:
 
 ```sql
 
-CREATE DATABASE smart\_inventory\_db;
+CREATE DATABASE smart_inventory_db;
 
 ```
 
 
 
-Import `database\_schema.sql` into this newly created database.
+Import `database_schema.sql` into this newly created database.
 
 
 
@@ -449,27 +414,27 @@ Open `backend/.env` and configure your own values:
 
 
 
-- `SECRET\_KEY`
+- `SECRET_KEY`
 
-- `JWT\_SECRET\_KEY`
+- `JWT_SECRET_KEY`
 
-- `DB\_HOST`
+- `DB_HOST`
 
-- `DB\_PORT`
+- `DB_PORT`
 
-- `DB\_USER`
+- `DB_USER`
 
-- `DB\_PASSWORD`
+- `DB_PASSWORD`
 
-- `DB\_NAME`
+- `DB_NAME`
 
-- `DB\_TEST\_NAME`
+- `DB_TEST_NAME`
 
-- `MAIL\_USERNAME`
+- `MAIL_USERNAME`
 
-- `MAIL\_PASSWORD`
+- `MAIL_PASSWORD`
 
-- `FRONTEND\_URL`
+- `FRONTEND_URL`
 
 
 
@@ -479,9 +444,9 @@ For a fresh local installation, use:
 
 ```env
 
-DB\_NAME=smart\_inventory\_db
+DB_NAME=smart_inventory_db
 
-SIFS\_USE\_TEST\_DB=false
+SIFS_USE_TEST_DB=false
 
 ```
 
@@ -561,7 +526,7 @@ The default API configuration is:
 
 ```env
 
-VITE\_API\_BASE\_URL=http://127.0.0.1:5000/api
+VITE_API_BASE_URL=http://127.0.0.1:5000/api
 
 ```
 
@@ -643,7 +608,7 @@ Run individual tests from the backend directory using Python, for example:
 
 ```powershell
 
-python test\_verified\_data.py
+python test_verified_data.py
 
 ```
 
