@@ -1,0 +1,56 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Generated machine learning models
+**/app/ml/models/
+
+# Logs
+*.log
+logs/
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+
+# Generated project directory listing
+project_structure.txt
+
+# Backup machine learning models
+**/models_backup_10_features/
+
+# Local database testing utilities
+/backend/create_forecast_test_user.py
+/backend/create_test_owner.py
+/backend/reset_user_password.py
+/backend/extend_test_sales.py

@@ -1,0 +1,446 @@
+/* ================================
+   REORDER PAGE
+================================ */
+
+.reorder-page {
+  padding: 26px;
+  color: #1e293b;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* ================================
+   HEADER
+================================ */
+
+.reorder-header,
+.reorder-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.reorder-header h1 {
+  font-size: 27px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.reorder-header p,
+.reorder-generator p,
+.reorder-table-header p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.reorder-refresh,
+.reorder-generator button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 18px;
+  background: #4f46e5;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.reorder-refresh:hover,
+.reorder-generator button:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.reorder-generator button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ================================
+   SUMMARY CARDS
+================================ */
+
+.reorder-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.reorder-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 23px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reorder-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(15, 23, 42, 0.07);
+}
+
+.reorder-summary-card > svg {
+  color: #4f46e5;
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+}
+
+.reorder-summary-card p {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.reorder-summary-card h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+/* ================================
+   GENERATE RECOMMENDATION
+================================ */
+
+.reorder-generator,
+.reorder-table-card,
+.reorder-info {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.reorder-generator h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  font-weight: 650;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.reorder-generator h2 svg {
+  color: #4f46e5;
+}
+
+.reorder-generator form {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 21px;
+}
+
+.reorder-generator select,
+.reorder-table select {
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #334155;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reorder-generator select {
+  min-width: 260px;
+}
+
+.reorder-generator select:focus,
+.reorder-table select:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* ================================
+   REORDER HISTORY
+================================ */
+
+.reorder-table-header {
+  margin-bottom: 20px;
+}
+
+.reorder-table-header h2 {
+  font-size: 19px;
+  font-weight: 650;
+  color: #0f172a;
+  margin-bottom: 6px;
+}
+
+.reorder-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.reorder-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 950px;
+}
+
+.reorder-table th,
+.reorder-table td {
+  padding: 16px 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.reorder-table th {
+  color: #64748b;
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.reorder-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.reorder-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.reorder-table td strong {
+  color: #1e293b;
+  font-weight: 650;
+}
+
+.reorder-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.reorder-table select {
+  padding: 8px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* ================================
+   REORDER QUANTITY
+================================ */
+
+.reorder-quantity {
+  color: #4338ca;
+  font-weight: 700;
+}
+
+/* ================================
+   STATUS LABELS
+================================ */
+
+.reorder-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.reorder-status.pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.reorder-status.ordered {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.reorder-status.completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.reorder-status.dismissed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* ================================
+   EMPTY STATE
+================================ */
+
+.reorder-empty {
+  padding: 55px 15px;
+  text-align: center;
+  color: #64748b;
+}
+
+.reorder-empty svg {
+  margin-bottom: 14px;
+  color: #94a3b8;
+}
+
+.reorder-empty h3 {
+  color: #1e293b;
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.reorder-empty p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* ================================
+   INFORMATION BOX
+================================ */
+
+.reorder-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  background: #eef2ff;
+  border: 1px solid #e0e7ff;
+  box-shadow: none;
+}
+
+.reorder-info svg {
+  color: #4f46e5;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.reorder-info h3 {
+  color: #312e81;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+
+.reorder-info p {
+  color: #475569;
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+/* ================================
+   ALERT MESSAGES
+================================ */
+
+.reorder-alert {
+  padding: 13px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reorder-alert.error {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.reorder-alert.success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* ================================
+   LOADING
+================================ */
+
+.reorder-loading {
+  padding: 50px 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 900px) {
+  .reorder-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .reorder-page {
+    padding: 16px;
+  }
+
+  .reorder-header {
+    align-items: flex-start;
+  }
+
+  .reorder-header h1 {
+    font-size: 22px;
+  }
+
+  .reorder-summary {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+
+  .reorder-generator,
+  .reorder-table-card,
+  .reorder-info {
+    padding: 18px;
+  }
+
+  .reorder-generator form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reorder-generator select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .reorder-generator button {
+    width: 100%;
+  }
+
+  .reorder-table-header {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .reorder-header {
+    flex-direction: column;
+  }
+
+  .reorder-refresh {
+    width: 100%;
+  }
+
+  .reorder-header h1 {
+    font-size: 20px;
+  }
+
+  .reorder-info {
+    gap: 10px;
+  }
+}

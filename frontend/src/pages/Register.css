@@ -1,0 +1,388 @@
+/* Main Page */
+
+.register-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  background: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Left Branding Section */
+
+.register-brand {
+  min-height: 100vh;
+  padding: 42px 55px;
+  background: linear-gradient(145deg, #123c75, #1764a5);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.register-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 23px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.register-logo-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.17);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-brand-content {
+  max-width: 510px;
+  margin: 55px auto;
+}
+
+.register-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 30px;
+  background: rgba(255, 255, 255, 0.09);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.register-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #65e6a4;
+}
+
+.register-brand-content h1 {
+  font-size: clamp(34px, 3.1vw, 48px);
+  line-height: 1.2;
+  margin: 27px 0 20px;
+  font-weight: 750;
+  color: #ffffff;
+}
+
+.register-brand-content h1 span {
+  color: #9bd2ff;
+}
+
+.register-brand-content > p {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #d6e7f8;
+  max-width: 460px;
+}
+
+.register-features {
+  margin-top: 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.register-feature {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.register-feature-icon {
+  min-width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.register-feature h3 {
+  font-size: 15px;
+  margin: 0 0 5px;
+  color: #ffffff;
+}
+
+.register-feature p {
+  font-size: 13px;
+  margin: 0;
+  color: #c6ddf2;
+}
+
+.register-brand-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: #c6ddf2;
+}
+
+/* Right Form Section */
+
+.register-form-section {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px 55px;
+  background: #ffffff;
+}
+
+.register-form-container {
+  width: 100%;
+  max-width: 690px;
+}
+
+.register-heading {
+  margin-bottom: 30px;
+}
+
+.register-step {
+  display: inline-block;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+}
+
+.register-heading h2 {
+  margin: 0 0 10px;
+  font-size: 32px;
+  font-weight: 750;
+  color: #172b4d;
+}
+
+.register-heading p {
+  margin: 0;
+  font-size: 15px;
+  color: #718096;
+}
+
+/* Form Grid */
+
+.register-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 21px 20px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.register-field label {
+  font-size: 14px;
+  font-weight: 650;
+  color: #34445c;
+}
+
+.register-field input,
+.register-field select {
+  width: 100%;
+  height: 49px;
+  padding: 0 14px;
+  border: 1px solid #dce2ea;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #243247;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-field input::placeholder {
+  color: #9aa5b4;
+}
+
+.register-field input:focus,
+.register-field select:focus {
+  border-color: #3679e8;
+  box-shadow: 0 0 0 3px rgba(54, 121, 232, 0.11);
+}
+
+/* Password Fields */
+
+.register-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.register-password-wrapper input {
+  padding-right: 48px;
+}
+
+.register-password-toggle {
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #778397;
+  cursor: pointer;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.register-password-toggle:hover {
+  color: #2563eb;
+}
+
+/* Error */
+
+.register-error {
+  margin-top: 19px;
+  padding: 12px 14px;
+  background: #fff1f2;
+  color: #dc2626;
+  border: 1px solid #fecdd3;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* Submit Button */
+
+.register-submit {
+  width: 100%;
+  height: 51px;
+  margin-top: 27px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.register-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.register-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Sign In Link */
+
+.register-login-link {
+  text-align: center;
+  margin-top: 23px;
+  color: #718096;
+  font-size: 14px;
+}
+
+.register-login-link a {
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.register-login-link a:hover {
+  text-decoration: underline;
+}
+
+/* Security Footer */
+
+.register-security {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  margin-top: 28px;
+  color: #8793a5;
+  font-size: 12px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1050px) {
+  .register-page {
+    grid-template-columns: 40% 60%;
+  }
+
+  .register-brand {
+    padding: 35px;
+  }
+
+  .register-form-section {
+    padding: 35px;
+  }
+}
+
+@media (max-width: 760px) {
+  .register-page {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .register-brand {
+    min-height: auto;
+    padding: 28px;
+  }
+
+  .register-brand-content {
+    margin: 35px 0;
+  }
+
+  .register-brand-content h1 {
+    font-size: 32px;
+  }
+
+  .register-features {
+    gap: 17px;
+    margin-top: 28px;
+  }
+
+  .register-brand-footer {
+    margin-top: 10px;
+  }
+
+  .register-form-section {
+    min-height: auto;
+    padding: 40px 25px;
+  }
+
+  .register-form-container {
+    max-width: 550px;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .register-heading h2 {
+    font-size: 27px;
+  }
+
+  .register-brand {
+    padding: 25px;
+  }
+
+  .register-form-section {
+    padding: 35px 20px;
+  }
+}
