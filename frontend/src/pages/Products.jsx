@@ -20,7 +20,7 @@ import './Products.css'
 
 function Products() {
   const [products, setProducts] = useState([])
-  const [loading, setLoading] = useState(true)
+ const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [search, setSearch] = useState('')
@@ -64,9 +64,23 @@ function Products() {
     }
   }
 
-  useEffect(() => {
-    loadProducts()
-  }, [])
+useEffect(() => {
+  const initializeProducts = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const data = await productAPI.getAll()
+      setProducts(data.products || [])
+    } catch (err) {
+      setError(err.message || 'Unable to load products.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  initializeProducts()
+}, [])
 
   // Open add product form
   const openAddForm = () => {

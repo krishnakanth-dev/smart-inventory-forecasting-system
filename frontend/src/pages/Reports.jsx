@@ -1,6 +1,4 @@
-import * as XLSX from 'xlsx'
-import { jsPDF } from 'jspdf'
-import autoTable from 'jspdf-autotable'
+
 import { useEffect, useMemo, useState } from 'react'
 import {
   RefreshCw,
@@ -24,21 +22,8 @@ import {
 
 import './Reports.css'
 
-import '../assets/fonts/NotoSans-normal.js'
 
-// Convert font file data into Base64 for jsPDF
-const arrayBufferToBase64 = (buffer) => {
-  const bytes = new Uint8Array(buffer)
-  const chunkSize = 0x8000
-  let binary = ''
 
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const chunk = bytes.subarray(i, i + chunkSize)
-    binary += String.fromCharCode(...chunk)
-  }
-
-  return btoa(binary)
-}
 
 function Reports() {
   const [loading, setLoading] = useState(true)
@@ -90,9 +75,46 @@ function Reports() {
     }
   }
 
-  useEffect(() => {
-    loadReports()
-  }, [])
+useEffect(() => {
+  const initializeReports = async () => {
+    setError('')
+
+    try {
+      const [
+        salesResponse,
+        summaryResponse,
+        productsResponse,
+        inventoryResponse,
+        lowStockResponse,
+        forecastResponse,
+        reorderResponse,
+      ] = await Promise.all([
+        salesAPI.getAll(),
+        salesAPI.getSummary(),
+        productAPI.getAll(),
+        inventoryAPI.getAll(),
+        inventoryAPI.getLowStock(),
+        forecastAPI.getAll(),
+        reorderAPI.getAll(),
+      ])
+
+      setSales(salesResponse.sales || [])
+      setSalesSummary(summaryResponse.summary || {})
+      setProducts(productsResponse.products || [])
+      setInventory(inventoryResponse.inventory || [])
+      setLowStock(lowStockResponse.alerts || [])
+      setForecasts(forecastResponse.forecasts || [])
+      setRecommendations(reorderResponse.recommendations || [])
+    } catch (err) {
+      console.error('Reports loading error:', err)
+      setError(err.message || 'Unable to load reports.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  initializeReports()
+}, [])
 
   const totalRevenue = Number(salesSummary.total_revenue || 0)
   const totalUnitsSold = Number(salesSummary.total_units_sold || 0)
@@ -269,8 +291,11 @@ const formatPDFGeneratedDate = () => {
     return `report-status ${String(status || 'pending').toLowerCase()}`
   }
 
-  const exportExcel = () => {
-  const workbook = XLSX.utils.book_new()
+  const exportExcel = async () => {
+  try {
+    const XLSX = await import('xlsx')
+
+    const workbook = XLSX.utils.book_new()
 
   // Business Overview
   const overview = [
@@ -339,10 +364,20 @@ const formatPDFGeneratedDate = () => {
   )
 
   XLSX.writeFile(workbook, 'Smart_Inventory_Business_Report.xlsx')
+  } catch (err) {
+    console.error('Excel export error:', err)
+    setError(err.message || 'Unable to generate Excel report.')
+  }
 }
 
 const exportPDF = async () => {
   try {
+    const { jsPDF } = await import('jspdf')
+    const autoTableModule = await import('jspdf-autotable')
+    const autoTable = autoTableModule.default || autoTableModule
+
+    await import('../assets/fonts/NotoSans-normal.js')
+
     const doc = new jsPDF()
     doc.setFont('NotoSans', 'normal')
 

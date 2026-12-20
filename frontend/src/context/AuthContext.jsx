@@ -1,19 +1,18 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { AuthContext } from './auth-context'
 import { authAPI } from '../services/api'
-
-const AuthContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
+
+  const [loading, setLoading] = useState(
+    () => Boolean(localStorage.getItem('access_token'))
+  )
 
   useEffect(() => {
     const token = localStorage.getItem('access_token')
 
-    if (!token) {
-      setLoading(false)
-      return
-    }
+    if (!token) return
 
     authAPI
       .getProfile()
@@ -29,17 +28,21 @@ export function AuthProvider({ children }) {
       })
   }, [])
 
-  const login = async (credentials) => {
+    const login = async (credentials) => {
     const data = await authAPI.login(credentials)
 
     localStorage.setItem('access_token', data.access_token)
 
-    const profile = await authAPI.getProfile()
-    setUser(profile.user)
-
-    return data
+    try {
+      const profile = await authAPI.getProfile()
+      setUser(profile.user)
+      return data
+    } catch (error) {
+      localStorage.removeItem('access_token')
+      setUser(null)
+      throw error
+    }
   }
-
   const register = async (userData) => {
     return await authAPI.register(userData)
   }
@@ -56,8 +59,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   )
-}
-
-export function useAuth() {
-  return useContext(AuthContext)
 }

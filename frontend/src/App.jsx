@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react'
+
 import {
   BrowserRouter,
   Routes,
@@ -5,21 +7,24 @@ import {
   Navigate,
 } from 'react-router-dom'
 
-import { AuthProvider, useAuth } from './context/AuthContext'
-
-import Login from './pages/Login'
-import ForgotPassword from './pages/ForgotPassword'
-import ResetPassword from './pages/ResetPassword'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { useAuth } from './context/useAuth'
 
 import DashboardLayout from './components/DashboardLayout'
-import Products from './pages/Products'
-import Inventory from './pages/Inventory'
-import Sales from './pages/Sales'
-import Forecasts from './pages/Forecasts'
-import Reorder from './pages/Reorder'
-import Reports from './pages/Reports'
+
+// Lazy-loaded pages
+const Login = lazy(() => import('./pages/Login'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
+const Register = lazy(() => import('./pages/Register'))
+
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Products = lazy(() => import('./pages/Products'))
+const Inventory = lazy(() => import('./pages/Inventory'))
+const Sales = lazy(() => import('./pages/Sales'))
+const Forecasts = lazy(() => import('./pages/Forecasts'))
+const Reorder = lazy(() => import('./pages/Reorder'))
+const Reports = lazy(() => import('./pages/Reports'))
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -39,55 +44,59 @@ function AppRoutes() {
   }
 
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Navigate
-            to={user ? '/dashboard' : '/login'}
-            replace
-          />
-        }
-      />
-
-      <Route
-        path="/login"
-        element={
-          user ? <Navigate to="/dashboard" replace /> : <Login />
-        }
-      />
+    <Suspense fallback={<p>Loading page...</p>}>
+      <Routes>
         <Route
-  path="/forgot-password"
-  element={<ForgotPassword />}
-/>
+          path="/"
+          element={
+            <Navigate
+              to={user ? '/dashboard' : '/login'}
+              replace
+            />
+          }
+        />
 
-<Route
-  path="/reset-password"
-  element={<ResetPassword />}
-/>
-      <Route
-        path="/register"
-        element={<Register />}
-      />
+        <Route
+          path="/login"
+          element={
+            user ? <Navigate to="/dashboard" replace /> : <Login />
+          }
+        />
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <DashboardLayout />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/inventory" element={<Inventory />} />
-        <Route path="/sales" element={<Sales />} />
-        <Route path="/forecasts" element={<Forecasts />} />
-        <Route path="/reorder" element={<Reorder />} />
-        <Route path="/reports" element={<Reports />} />
-      </Route>
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword />}
+        />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route
+          path="/reset-password"
+          element={<ResetPassword />}
+        />
+
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        <Route
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/products" element={<Products />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/sales" element={<Sales />} />
+          <Route path="/forecasts" element={<Forecasts />} />
+          <Route path="/reorder" element={<Reorder />} />
+          <Route path="/reports" element={<Reports />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }
 

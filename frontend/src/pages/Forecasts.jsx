@@ -97,7 +97,58 @@ try {
   }
 
   useEffect(() => {
-    loadForecastData()
+    const initializeForecastData = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const [productResponse, forecastResponse] = await Promise.all([
+          productAPI.getAll(),
+          forecastAPI.getAll(),
+        ])
+
+        const productList = productResponse.products || []
+        const forecastList = forecastResponse.forecasts || []
+
+        setProducts(productList)
+        setForecasts(forecastList)
+
+        // Load verified sales-data readiness separately.
+        try {
+          const readinessResponse = await forecastAPI.getReadiness()
+
+          setReadiness(readinessResponse)
+          setReadinessError('')
+        } catch (readinessErr) {
+          setReadiness(null)
+          setReadinessError(
+            readinessErr.message || 'Unable to load sales-data readiness.'
+          )
+        }
+
+        // Select the first product automatically.
+        if (productList.length > 0) {
+          setSelectedProduct((current) => {
+            if (
+              current &&
+              productList.some(
+                (product) => String(product.product_id) === current
+              )
+            ) {
+              return current
+            }
+
+            return String(productList[0].product_id)
+          })
+        }
+      } catch (err) {
+        setError(err.message || 'Unable to load forecasting data.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    initializeForecastData()
   }, [])
 
   // Generate forecasts
@@ -194,29 +245,7 @@ const formatDemand = (value) => {
   return Number(value).toFixed(2)
 }
 
-// Identify how each forecast was generated.
-const getForecastSource = (source) => {
-  switch (source) {
-    case 'verified_ml':
-      return {
-        label: 'Verified ML Forecast',
-        className: 'verified-ml',
-      }
 
-    case 'verified_similar_products':
-      return {
-        label: 'Verified Similar-Product Estimate',
-        className: 'verified-similar',
-      }
-
-    case 'legacy_unverified':
-    default:
-      return {
-        label: 'Legacy — Not Verified',
-        className: 'legacy-forecast',
-      }
-  }
-}
 
 // Get today's date in YYYY-MM-DD format using local time
 const getLocalDateString = (date) => {
@@ -268,11 +297,7 @@ const forecastedProducts = new Set(
   forecastWindow.map((forecast) => forecast.product_id)
 ).size
 
-// Readiness information for the selected product.
-const selectedProductReadiness = readiness?.products?.find(
-  (product) =>
-    String(product.product_id) === String(selectedProduct)
-)
+
 
 // Total predicted demand for the selected product
 const totalPredictedDemand = selectedForecasts.reduce(
@@ -756,6 +781,23 @@ const averageDemand =
                         {forecast.model_name}
                       </span>
                     </td>
+                    <td>
+  <span
+    className={`forecast-source-badge ${
+      forecast.data_source === 'verified_ml'
+        ? 'verified-ml'
+        : forecast.data_source === 'verified_similar_products'
+          ? 'verified-similar'
+          : 'legacy-forecast'
+    }`}
+  >
+    {forecast.data_source === 'verified_ml'
+      ? 'Verified ML'
+      : forecast.data_source === 'verified_similar_products'
+        ? 'Similar Product Estimate'
+        : 'Legacy Forecast'}
+  </span>
+</td>
                   </tr>
                 ))}
               </tbody>

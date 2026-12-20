@@ -38,8 +38,9 @@ function Inventory() {
 
   const [formData, setFormData] = useState(emptyForm)
 
-  // Load inventory, products and low-stock alerts
-  const loadInventoryData = async () => {
+// Load inventory, products and low-stock alerts
+useEffect(() => {
+  const initializeInventory = async () => {
     try {
       setLoading(true)
       setError('')
@@ -61,9 +62,31 @@ function Inventory() {
     }
   }
 
-  useEffect(() => {
-    loadInventoryData()
-  }, [])
+  initializeInventory()
+}, [])
+
+// Reload inventory after adding or updating stock
+const loadInventoryData = async () => {
+  try {
+    setLoading(true)
+    setError('')
+
+    const [inventoryData, productData, alertData] =
+      await Promise.all([
+        inventoryAPI.getAll(),
+        productAPI.getAll(),
+        inventoryAPI.getLowStock(),
+      ])
+
+    setInventory(inventoryData.inventory || [])
+    setProducts(productData.products || [])
+    setLowStock(alertData.alerts || [])
+  } catch (err) {
+    setError(err.message || 'Unable to load inventory data.')
+  } finally {
+    setLoading(false)
+  }
+}
 
   // Products that do not have an inventory record
   const availableProducts = products.filter(

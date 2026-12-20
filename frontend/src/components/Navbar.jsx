@@ -1,6 +1,5 @@
 import { Menu, LogOut, UserCircle } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
-
+import { useAuth } from '../context/useAuth'
 function Navbar({ toggleSidebar }) {
   const { user, logout } = useAuth()
 

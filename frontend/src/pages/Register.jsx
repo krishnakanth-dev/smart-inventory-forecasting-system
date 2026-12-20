@@ -8,7 +8,7 @@ import {
   ShieldCheck,
   BarChart3,
 } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import './Register.css'
 
 function Register() {
@@ -76,7 +76,8 @@ if (!/[^A-Za-z0-9]/.test(password)) {
     setLoading(true)
 
     try {
-      const { confirm_password, ...registrationData } = formData
+      const registrationData = { ...formData }
+delete registrationData.confirm_password
 
       await register(registrationData)
 

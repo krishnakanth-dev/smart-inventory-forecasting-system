@@ -42,9 +42,28 @@ function Reorder() {
     }
   }
 
-  useEffect(() => {
-    loadData()
-  }, [])
+ useEffect(() => {
+  const initializeReorderData = async () => {
+    try {
+      setLoading(true)
+      setError('')
+
+      const [productResponse, reorderResponse] = await Promise.all([
+        productAPI.getAll(),
+        reorderAPI.getAll(),
+      ])
+
+      setProducts(productResponse.products || [])
+      setRecommendations(reorderResponse.recommendations || [])
+    } catch (err) {
+      setError(err.message || 'Unable to load reorder information.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  initializeReorderData()
+}, [])
 
   const handleGenerate = async (event) => {
     event.preventDefault()

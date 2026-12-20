@@ -12,7 +12,7 @@ import {
   ShieldAlert,
 } from 'lucide-react'
 
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { dashboardAPI, forecastAPI } from '../services/api'
 import './Dashboard.css'
 

@@ -42,7 +42,7 @@ function Sales() {
   const [importLoading, setImportLoading] = useState(false)
   const [importSaving, setImportSaving] = useState(false)
   // Sales data verification states
-const [verificationDate, setVerificationDate] = useState('')
+const [verificationDate, setVerificationDate] = useState(() => getYesterdayDate())
 const [verificationRecords, setVerificationRecords] = useState([])
 const [verificationLoading, setVerificationLoading] = useState(false)
 const [verificationSaving, setVerificationSaving] = useState(false)
@@ -59,7 +59,7 @@ const [verificationSaving, setVerificationSaving] = useState(false)
 
 
 // Get yesterday's date using local time
-const getYesterdayDate = () => {
+function getYesterdayDate() {
   const yesterday = new Date()
   yesterday.setDate(yesterday.getDate() - 1)
 
@@ -296,11 +296,56 @@ const handleCancelImport = () => {
   setError('')
 }
 
-  useEffect(() => {
-  setVerificationDate(getYesterdayDate())
+useEffect(() => {
+  const initializeSalesData = async () => {
+    try {
+      setLoading(true)
+      setError('')
 
-  loadSalesData()
-  loadVerificationData()
+      const [
+        salesData,
+        productData,
+        inventoryData,
+        summaryData,
+      ] = await Promise.all([
+        salesAPI.getAll(),
+        productAPI.getAll(),
+        inventoryAPI.getAll(),
+        salesAPI.getSummary(),
+      ])
+
+      setSales(salesData.sales || [])
+      setProducts(productData.products || [])
+      setInventory(inventoryData.inventory || [])
+      setSummary(summaryData.summary || null)
+    } catch (err) {
+      setError(err.message || 'Unable to load sales data.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const initializeVerificationData = async () => {
+    try {
+      setVerificationLoading(true)
+
+      const result = await salesAPI.getCompleteness()
+
+      setVerificationRecords(
+        result.records ||
+        result.completeness ||
+        result.completeness_records ||
+        []
+      )
+    } catch (err) {
+      console.error('Unable to load verification history:', err)
+    } finally {
+      setVerificationLoading(false)
+    }
+  }
+
+  initializeSalesData()
+  initializeVerificationData()
 }, [])
 
   // Get selected product
