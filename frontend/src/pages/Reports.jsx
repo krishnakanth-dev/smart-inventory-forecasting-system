@@ -297,79 +297,149 @@ const formatPDFGeneratedDate = () => {
 
     const workbook = XLSX.utils.book_new()
 
-  // Business Overview
-  const overview = [
-    ['Business Overview', 'Value'],
-    ['Total Revenue', totalRevenue],
-    ['Units Sold', totalUnitsSold],
-    ['Total Transactions', totalTransactions],
-    ['Average Sale Value', averageSaleValue],
-    ['Total Products', products.length],
-    ['Low Stock Products', lowStock.length],
-  ]
+    // Indian Rupee format with two decimal places
+    const currencyFormat = '₹#,##,##0.00'
 
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.aoa_to_sheet(overview),
-    'Overview'
-  )
+    // Apply currency formatting based on column headers
+    const formatCurrencyColumns = (worksheet) => {
+      if (!worksheet['!ref']) return
 
-  // Sales Report
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(sales),
-    'Sales'
-  )
+      const range = XLSX.utils.decode_range(worksheet['!ref'])
 
-  // Product-wise Sales
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(productSales),
-    'Product Sales'
-  )
+      for (let col = range.s.c; col <= range.e.c; col++) {
+        const headerCell = worksheet[
+          XLSX.utils.encode_cell({ r: 0, c: col })
+        ]
 
-  // Inventory
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(inventory),
-    'Inventory'
-  )
+        const header = String(headerCell?.v || '').toLowerCase()
 
-  // Low Stock
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(lowStock),
-    'Low Stock'
-  )
+        const isCurrencyColumn =
+          /revenue|amount|price|cost|value/.test(header)
 
-  // Forecast Summary
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(forecastSummary),
-    'Forecast Summary'
-  )
+        if (!isCurrencyColumn) continue
 
-  // Latest Forecast Records
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(latestForecasts),
-    'Forecast History'
-  )
+        for (let row = 1; row <= range.e.r; row++) {
+          const cellAddress = XLSX.utils.encode_cell({
+            r: row,
+            c: col,
+          })
 
-  // Reorder Recommendations
-  XLSX.utils.book_append_sheet(
-    workbook,
-    XLSX.utils.json_to_sheet(recommendations),
-    'Reorder Report'
-  )
+          const cell = worksheet[cellAddress]
 
-  XLSX.writeFile(workbook, 'Smart_Inventory_Business_Report.xlsx')
+          if (cell && typeof cell.v === 'number') {
+            cell.z = currencyFormat
+          }
+        }
+      }
+    }
+
+    // Business Overview
+    const overview = [
+      ['Business Overview', 'Value'],
+      ['Total Revenue', totalRevenue],
+      ['Units Sold', totalUnitsSold],
+      ['Total Transactions', totalTransactions],
+      ['Average Sale Value', averageSaleValue],
+      ['Total Products', products.length],
+      ['Low Stock Products', lowStock.length],
+    ]
+
+    const overviewSheet = XLSX.utils.aoa_to_sheet(overview)
+
+// Set column widths to prevent values from appearing as #######
+overviewSheet['!cols'] = [
+  { wch: 28 },
+  { wch: 20 },
+]
+
+// Format monetary values in the Overview sheet
+overviewSheet.B2.z = currencyFormat
+overviewSheet.B5.z = currencyFormat
+    XLSX.utils.book_append_sheet(
+      workbook,
+      overviewSheet,
+      'Overview'
+    )
+
+    // Sales Report
+    const salesSheet = XLSX.utils.json_to_sheet(sales)
+    formatCurrencyColumns(salesSheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      salesSheet,
+      'Sales'
+    )
+
+    // Product-wise Sales
+    const productSalesSheet = XLSX.utils.json_to_sheet(productSales)
+    formatCurrencyColumns(productSalesSheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      productSalesSheet,
+      'Product Sales'
+    )
+
+    // Inventory
+    const inventorySheet = XLSX.utils.json_to_sheet(inventory)
+    formatCurrencyColumns(inventorySheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      inventorySheet,
+      'Inventory'
+    )
+
+    // Low Stock
+    const lowStockSheet = XLSX.utils.json_to_sheet(lowStock)
+    formatCurrencyColumns(lowStockSheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      lowStockSheet,
+      'Low Stock'
+    )
+
+    // Forecast Summary
+    const forecastSummarySheet = XLSX.utils.json_to_sheet(forecastSummary)
+    formatCurrencyColumns(forecastSummarySheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      forecastSummarySheet,
+      'Forecast Summary'
+    )
+
+    // Latest Forecast Records
+    const forecastHistorySheet = XLSX.utils.json_to_sheet(latestForecasts)
+    formatCurrencyColumns(forecastHistorySheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      forecastHistorySheet,
+      'Forecast History'
+    )
+
+    // Reorder Recommendations
+    const reorderSheet = XLSX.utils.json_to_sheet(recommendations)
+    formatCurrencyColumns(reorderSheet)
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      reorderSheet,
+      'Reorder Report'
+    )
+
+    XLSX.writeFile(
+      workbook,
+      'Smart_Inventory_Business_Report.xlsx'
+    )
   } catch (err) {
     console.error('Excel export error:', err)
     setError(err.message || 'Unable to generate Excel report.')
   }
 }
-
 const exportPDF = async () => {
   try {
     const { jsPDF } = await import('jspdf')
