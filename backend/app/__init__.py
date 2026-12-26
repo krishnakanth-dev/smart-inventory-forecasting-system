@@ -31,7 +31,14 @@ def create_app():
     limiter.init_app(app)
 
     # Enable frontend communication
-    CORS(app)
+    CORS(
+        app,
+        origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            app.config["FRONTEND_URL"]
+        ]
+    )
 
     # Import models after initializing db
     from app.models import (
@@ -74,55 +81,54 @@ def create_app():
             "message": "Smart Inventory Forecasting API is running!"
         }, 200
 
-    @app.route("/api/db-test", methods=["GET"])
-    def database_test():
-        try:
-            result = db.session.execute(
-                text("SELECT DATABASE(), VERSION()")
-            ).fetchone()
+    # Diagnostic endpoints: development only
+    if app.config["APP_ENV"] != "production":
 
-            return {
-                "status": "success",
-                "message": "SQLAlchemy connected to MySQL successfully!",
-                "database": result[0],
-                "mysql_version": result[1]
-            }, 200
+        @app.route("/api/db-test", methods=["GET"])
+        def database_test():
+            try:
+                result = db.session.execute(
+                    text("SELECT DATABASE(), VERSION()")
+                ).fetchone()
 
-        except Exception as e:
-            return {
-                "status": "error",
-                "message": str(e)
-            }, 500
+                return {
+                    "status": "success",
+                    "message": "SQLAlchemy connected to MySQL successfully!",
+                    "database": result[0],
+                    "mysql_version": result[1]
+                }, 200
 
-    @app.route("/api/model-test", methods=["GET"])
-    def model_test():
+            except Exception as e:
+                return {
+                    "status": "error",
+                    "message": "Database connection failed."
+                }, 500
 
-        try:
+        @app.route("/api/model-test", methods=["GET"])
+        def model_test():
+            try:
+                counts = {
+                    "businesses": Business.query.count(),
+                    "users": User.query.count(),
+                    "products": Product.query.count(),
+                    "inventory_records": Inventory.query.count(),
+                    "sales": Sale.query.count(),
+                    "forecasts": Forecast.query.count(),
+                    "reorder_recommendations": ReorderRecommendation.query.count(),
+                    "sales_import_batches": SalesImportBatch.query.count(),
+                    "sales_data_completeness": SalesDataCompleteness.query.count()
+                }
 
-            counts = {
-                "businesses": Business.query.count(),
-                "users": User.query.count(),
-                "products": Product.query.count(),
-                "inventory_records": Inventory.query.count(),
-                "sales": Sale.query.count(),
-                "forecasts": Forecast.query.count(),
-                "reorder_recommendations": ReorderRecommendation.query.count(),
-                "sales_import_batches": SalesImportBatch.query.count(),
-                "sales_data_completeness": SalesDataCompleteness.query.count()
-            }
+                return {
+                    "status": "success",
+                    "message": "All nine SQLAlchemy models are working!",
+                    "counts": counts
+                }, 200
 
-            return {
-                "status": "success",
-                "message": "All nine SQLAlchemy models are working!",
-                "counts": counts
-            }, 200
-
-        except Exception as e:
-
-            return {
-                "status": "error",
-                "message": str(e)
-            }, 500
-
+            except Exception:
+                return {
+                    "status": "error",
+                    "message": "Model diagnostic failed."
+                }, 500
 
     return app

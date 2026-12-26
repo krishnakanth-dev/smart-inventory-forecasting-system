@@ -1,10 +1,12 @@
 import os
 from dotenv import load_dotenv
+from sqlalchemy.engine import URL
 
 load_dotenv()
 
 
 class Config:
+    APP_ENV = os.getenv("APP_ENV", "development").lower()
 
     SECRET_KEY = os.getenv("SECRET_KEY")
 
@@ -28,15 +30,45 @@ class Config:
     else:
         DB_NAME = os.getenv("DB_NAME")
 
-    SQLALCHEMY_DATABASE_URI = (
-        f"mysql+pymysql://{os.getenv('DB_USER')}:"
-        f"{os.getenv('DB_PASSWORD')}@"
-        f"{os.getenv('DB_HOST')}:"
-        f"{os.getenv('DB_PORT')}/"
-        f"{DB_NAME}"
+    SQLALCHEMY_DATABASE_URI = URL.create(
+        drivername="mysql+pymysql",
+        username=os.getenv("DB_USER"),
+        password=os.getenv("DB_PASSWORD"),
+        host=os.getenv("DB_HOST"),
+        port=int(os.getenv("DB_PORT", "3306")),
+        database=DB_NAME
     )
 
+    # Database connection pool settings
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+        "pool_recycle": 300
+    }
+
+    # TiDB Cloud TLS configuration (production only)
+    if APP_ENV == "production":
+        CA_CERT_PATH = os.path.abspath(
+            os.path.join(
+                os.path.dirname(__file__),
+                "..",
+                "certs",
+                "isrgrootx1.pem"
+            )
+        )
+
+        if not os.path.isfile(CA_CERT_PATH):
+            raise RuntimeError(
+                "TiDB CA certificate is missing."
+            )
+
+        SQLALCHEMY_ENGINE_OPTIONS["connect_args"] = {
+            "ssl_ca": CA_CERT_PATH,
+            "ssl_verify_cert": True,
+            "ssl_verify_identity": True
+        }
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+
 
     JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
 
