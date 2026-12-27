@@ -572,7 +572,41 @@ Start both servers:
 
 Open the frontend address in your browser to access the application.
 
+## Deployment
 
+The application is deployed using the following cloud services:
+
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend API | Render |
+| Production Database | TiDB Cloud |
+
+The frontend communicates with the deployed Flask backend through the configured production API URL.
+
+### Production Environment Configuration
+
+- Configure `VITE_API_BASE_URL` in the frontend deployment environment.
+- Configure database connection settings and application secrets in the backend environment.
+- Keep production credentials and secret keys out of source control.
+- Use a separate database for testing and production.
+
+### Production Testing
+
+The deployed application was tested using a separate production test account.
+
+The following operations were verified:
+
+- User registration and login.
+- Product creation.
+- Inventory creation and stock tracking.
+- Sales recording and automatic inventory deduction.
+- Dashboard metrics and inventory health.
+- Reorder recommendation handling when forecast data is insufficient.
+- Business reports and sales history.
+- Excel and PDF report exports.
+
+Forecast generation requires at least 35 consecutive verified sales days. It was not fully validated using the newly created production test account because sufficient verified history was unavailable.
 
 ## Testing
 
@@ -638,7 +672,7 @@ Some test scripts require a correctly configured test database. Review their dat
 
 
 
-- Cloud deployment.
+- Enhanced cloud deployment monitoring and optimization.
 
 - Advanced forecasting model optimization.
 
