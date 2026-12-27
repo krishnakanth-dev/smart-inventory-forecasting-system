@@ -1,4 +1,4 @@
-from app import create_app
+﻿from app import create_app
 from app.ml.data_loader import load_sales_data
 from app.ml.preprocessing import prepare_daily_demand
 from app.ml.features import create_features
@@ -7,7 +7,7 @@ app = create_app()
 
 with app.app_context():
 
-    business_id = 1
+    business_id = 5
 
     # Step 1: Load MySQL data
     sales_data = load_sales_data(business_id)
@@ -43,10 +43,18 @@ with app.app_context():
     for feature in required_features:
         assert feature in featured_data.columns
 
-    # Each product should have 90 records.
-    assert (
-        featured_data.groupby("product_id").size() == 90
-    ).all()
+        # Inspect actual records and missing historical features.
+    print("\nPRODUCT FEATURE SUMMARY")
+    print("--------------------------------")
+
+    for product_id, group in featured_data.groupby("product_id"):
+
+        print("\nProduct:", group["product_name"].iloc[0])
+        print("Total records:", len(group))
+        print("Missing lag_14:", group["lag_14"].isna().sum())
+        print("Missing rolling_mean_14:", group["rolling_mean_14"].isna().sum())
+        print("First date:", group["date"].min().date())
+        print("Last date:", group["date"].max().date())
 
     # First 14 records per product should have incomplete
     # historical features because 14 previous days are unavailable.

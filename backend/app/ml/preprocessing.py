@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 
 
@@ -60,9 +61,12 @@ def prepare_daily_demand(sales_data):
     # Validate demand
     if (
         df["daily_demand"].isna().any()
+        or not np.isfinite(df["daily_demand"]).all()
         or (df["daily_demand"] < 0).any()
     ):
-        raise ValueError("Demand must contain non-negative numeric values.")
+        raise ValueError(
+            "Demand must contain finite, non-negative numeric values."
+        )
 
     # Aggregate transactions by business, product and date
     df = (

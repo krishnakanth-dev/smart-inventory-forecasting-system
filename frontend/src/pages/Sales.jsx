@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ShoppingCart,
   IndianRupee,
@@ -27,6 +27,7 @@ function Sales() {
 
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const saleSubmissionInProgress = useRef(false)
 
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -392,7 +393,11 @@ useEffect(() => {
 
   // Record a new sale
   const handleSubmit = async (event) => {
-    event.preventDefault()
+  event.preventDefault()
+
+  if (saleSubmissionInProgress.current) {
+    return
+  }
 
     setError('')
     setSuccess('')
@@ -435,7 +440,7 @@ useEffect(() => {
       )
       return
     }
-
+    saleSubmissionInProgress.current = true
     try {
       setSaving(true)
 
@@ -455,6 +460,7 @@ useEffect(() => {
     } catch (err) {
       setError(err.message || 'Unable to record sale.')
     } finally {
+      saleSubmissionInProgress.current = false
       setSaving(false)
     }
   }
@@ -903,17 +909,20 @@ useEffect(() => {
 
                   <td>
   {record.updated_at
-    ? (() => {
-        const [datePart, timePart] = record.updated_at.split('T')
-        const [year, month, day] = datePart.split('-')
-        const [hours, minutes, seconds] = timePart.split(':')
-
-        const hour = Number(hours)
-        const period = hour >= 12 ? 'PM' : 'AM'
-        const displayHour = hour % 12 || 12
-
-        return `${day}/${month}/${year}, ${displayHour}:${minutes}:${seconds} ${period} IST`
-      })()
+    ? new Date(
+        record.updated_at.endsWith('Z')
+          ? record.updated_at
+          : `${record.updated_at}Z`
+      ).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }) + ' IST'
     : '-'}
 </td>
 

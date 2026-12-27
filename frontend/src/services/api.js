@@ -1,21 +1,118 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:5000/api'
 
-// Common function for communicating with Flask APIs
-async function apiRequest(endpoint, options = {}) {
+// Automatically refresh expired access tokens
+let refreshPromise = null
+
+async function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      const refreshToken = localStorage.getItem('refresh_token')
+
+      if (!refreshToken) {
+        throw new Error('Session expired. Please log in again.')
+      }
+
+      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${refreshToken}`,
+          'Content-Type': 'application/json',
+        },
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (
+        !response.ok ||
+        !data.access_token ||
+        !data.refresh_token
+      ) {
+        throw new Error(
+          data.message || 'Session expired. Please log in again.'
+        )
+      }
+
+      // Save both rotated tokens
+      localStorage.setItem('access_token', data.access_token)
+      localStorage.setItem('refresh_token', data.refresh_token)
+
+      return data.access_token
+    })().finally(() => {
+      refreshPromise = null
+    })
+  }
+
+  return refreshPromise
+}
+
+
+// Common authenticated request function
+async function authenticatedFetch(endpoint, options = {}) {
+  const headers = {
+    ...options.headers,
+  }
+
   const token = localStorage.getItem('access_token')
 
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  let response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    ...options,
+    headers,
+  })
+
+  // Attempt refresh when an authenticated request returns 401
+  if (
+    response.status === 401 &&
+    token &&
+    ![
+    '/auth/login',
+    '/auth/register',
+    '/auth/refresh',
+    '/auth/forgot-password',
+    '/auth/reset-password',
+    '/auth/logout',
+].includes(endpoint)
+  ) {
+    try {
+      const newToken = await refreshAccessToken()
+
+      headers.Authorization = `Bearer ${newToken}`
+
+      response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        ...options,
+        headers,
+      })
+
+      if (response.status === 401) {
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
+        window.dispatchEvent(new Event('auth:session-expired'))
+      }
+    } catch (error) {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      window.dispatchEvent(new Event('auth:session-expired'))
+
+      throw error
+    }
+  }
+
+  return response
+}
+
+
+// Common function for communicating with Flask APIs
+async function apiRequest(endpoint, options = {}) {
   const headers = {
     'Content-Type': 'application/json',
     ...options.headers,
   }
 
-  // Attach JWT token when available
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
-  }
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await authenticatedFetch(endpoint, {
     ...options,
     headers,
   })
@@ -32,17 +129,8 @@ async function apiRequest(endpoint, options = {}) {
 
 // Upload files to Flask APIs using JWT authentication
 async function apiUpload(endpoint, formData) {
-  const token = localStorage.getItem('access_token')
-
-  const headers = {}
-
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
-  }
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await authenticatedFetch(endpoint, {
     method: 'POST',
-    headers,
     body: formData,
   })
 
@@ -55,19 +143,11 @@ async function apiUpload(endpoint, formData) {
   return data
 }
 
+
 // Download files from Flask APIs using JWT authentication
 async function apiDownload(endpoint) {
-  const token = localStorage.getItem('access_token')
-
-  const headers = {}
-
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
-  }
-
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await authenticatedFetch(endpoint, {
     method: 'GET',
-    headers,
   })
 
   if (!response.ok) {
@@ -77,7 +157,6 @@ async function apiDownload(endpoint) {
 
   return response.blob()
 }
-
 // Authentication APIs
 export const authAPI = {
   login: (credentials) =>
@@ -93,6 +172,27 @@ export const authAPI = {
     }),
 
   getProfile: () => apiRequest('/auth/profile'),
+  logout: async (accessToken, refreshToken) => {
+    const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${refreshToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        access_token: accessToken,
+      }),
+    })
+
+    const data = await response.json().catch(() => ({}))
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Unable to log out.')
+    }
+
+    return data
+  },
+
 }
 
 // Health check

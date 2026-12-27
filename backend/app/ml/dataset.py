@@ -34,28 +34,41 @@ def prepare_training_data(featured_data, test_size=20):
 
         group = group.sort_values("date").copy()
 
-        # Remove rows with incomplete historical features.
-        group = group.dropna(subset=FEATURE_COLUMNS + ["demand"])
+        # Preserve complete historical demand for recursive evaluation.
+        history_data = group[
+            ["date", "demand"]
+        ].copy().reset_index(drop=True)
 
-        if len(group) <= test_size:
+        # Remove rows with incomplete historical features.
+        eligible_data = group.dropna(
+            subset=FEATURE_COLUMNS + ["demand"]
+        )
+
+        if len(eligible_data) <= test_size:
             continue
 
         # Chronological split.
-        split_index = len(group) - test_size
+        split_index = len(eligible_data) - test_size
 
-        train_data = group.iloc[:split_index]
-        test_data = group.iloc[split_index:]
+        train_data = eligible_data.iloc[:split_index]
+        test_data = eligible_data.iloc[split_index:]
 
         training_results.append({
             "business_id": business_id,
             "product_id": product_id,
             "product_name": group["product_name"].iloc[0],
+
             "X_train": train_data[FEATURE_COLUMNS],
             "X_test": test_data[FEATURE_COLUMNS],
+
             "y_train": train_data["demand"],
             "y_test": test_data["demand"],
+
             "train_dates": train_data["date"],
-            "test_dates": test_data["date"]
+            "test_dates": test_data["date"],
+
+            # New field for recursive model evaluation.
+            "history_data": history_data
         })
 
     return training_results

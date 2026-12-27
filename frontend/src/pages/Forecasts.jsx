@@ -758,6 +758,7 @@ const averageDemand =
                   <th>Expected Demand</th>
                   <th>Model Used</th>
                   <th>Forecast Source</th>
+                  <th>Last Generated</th>
                 </tr>
               </thead>
 
@@ -781,23 +782,46 @@ const averageDemand =
                         {forecast.model_name}
                       </span>
                     </td>
-                    <td>
+    <td>
   <span
-    className={`forecast-source-badge ${
-      forecast.data_source === 'verified_ml'
-        ? 'verified-ml'
+  className={`forecast-source-badge ${
+    forecast.data_source === 'verified_ml'
+      ? 'verified-ml'
+      : forecast.data_source === 'verified_baseline'
+        ? 'verified-baseline'
         : forecast.data_source === 'verified_similar_products'
           ? 'verified-similar'
           : 'legacy-forecast'
-    }`}
-  >
-    {forecast.data_source === 'verified_ml'
-      ? 'Verified ML'
+  }`}
+>
+  {forecast.data_source === 'verified_ml'
+    ? 'Verified ML'
+    : forecast.data_source === 'verified_baseline'
+      ? 'Verified Baseline'
       : forecast.data_source === 'verified_similar_products'
         ? 'Similar Product Estimate'
         : 'Legacy Forecast'}
-  </span>
+</span>
 </td>
+<td>
+ {forecast.generated_at
+  ? new Date(
+      forecast.generated_at.endsWith('Z')
+        ? forecast.generated_at
+        : `${forecast.generated_at}Z`
+    ).toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    })
+  : '—'}
+</td>
+
                   </tr>
                 ))}
               </tbody>

@@ -131,11 +131,11 @@ def evaluate_feature_set(dataset, feature_columns):
             "rolling_mean_7": past_demand.tail(7).mean(),
             "rolling_mean_14": past_demand.tail(14).mean(),
 
-            "day_of_week": current_date.dayofweek,
+            "day_of_week": current_date.day_of_week,
             "day_of_month": current_date.day,
             "month": month,
 
-            "is_weekend": int(current_date.dayofweek >= 5),
+            "is_weekend": int(current_date.day_of_week >= 5),
             "season": season,
             "is_month_start": int(current_date.day <= 5)
         }

@@ -1,13 +1,16 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import (
     create_access_token,
+    create_refresh_token,
     jwt_required,
-    get_jwt_identity
+    get_jwt_identity,
+    get_jwt,
+    decode_token
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from app import db, limiter
-from app.models import Business, User
+from app.models import Business, User, RevokedToken
 
 import smtplib
 from email.message import EmailMessage
@@ -251,6 +254,13 @@ def register():
                 "role": new_user.role
             }
         )
+        refresh_token = create_refresh_token(
+            identity=str(new_user.user_id),
+            additional_claims={
+                "business_id": new_business.business_id,
+                "role": new_user.role
+            }
+        )
 
         return jsonify({
             "status": "success",
@@ -268,7 +278,8 @@ def register():
                 "role": new_user.role
             },
 
-            "access_token": access_token
+            "access_token": access_token,
+            "refresh_token": refresh_token
 
         }), 201
 
@@ -347,6 +358,13 @@ def login():
             "role": user.role
         }
     )
+    refresh_token = create_refresh_token(
+        identity=str(user.user_id),
+        additional_claims={
+            "business_id": user.business_id,
+            "role": user.role
+        }
+    )
 
     return jsonify({
 
@@ -362,7 +380,8 @@ def login():
             "business_id": user.business_id
         },
 
-        "access_token": access_token
+        "access_token": access_token,
+        "refresh_token": refresh_token
 
     }), 200
 
@@ -400,6 +419,170 @@ def profile():
         }
     }), 200
 
+# =====================================
+# JWT TOKEN REFRESH API
+# =====================================
+
+@auth_bp.route("/refresh", methods=["POST"])
+@jwt_required(refresh=True)
+def refresh():
+
+    user_id = get_jwt_identity()
+    current_token = get_jwt()
+
+    # Verify the user still exists
+    user = db.session.get(User, int(user_id))
+
+    if user is None:
+        return jsonify({
+            "status": "error",
+            "message": "User not found."
+        }), 404
+
+    try:
+        # Revoke the old refresh token
+        revoked_token = RevokedToken(
+            jti=current_token["jti"],
+            token_type="refresh"
+        )
+
+        db.session.add(revoked_token)
+        db.session.commit()
+
+        # Generate a new access token
+        access_token = create_access_token(
+            identity=str(user.user_id),
+            additional_claims={
+                "business_id": user.business_id,
+                "role": user.role
+            }
+        )
+
+        # Generate a new refresh token
+        refresh_token = create_refresh_token(
+            identity=str(user.user_id),
+            additional_claims={
+                "business_id": user.business_id,
+                "role": user.role
+            }
+        )
+
+        return jsonify({
+            "status": "success",
+            "access_token": access_token,
+            "refresh_token": refresh_token
+        }), 200
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Token refresh failed."
+        )
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to refresh session."
+        }), 500
+
+# =====================================
+# USER LOGOUT API
+# =====================================
+
+@auth_bp.route("/logout", methods=["POST"])
+@jwt_required(refresh=True)
+def logout():
+
+    user_id = get_jwt_identity()
+    refresh_token_data = get_jwt()
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Access token is required."
+        }), 400
+
+    access_token = data.get("access_token")
+
+    if not isinstance(access_token, str) or not access_token:
+        return jsonify({
+            "status": "error",
+            "message": "Access token is required."
+        }), 400
+
+    # Decode access token, allowing expiration.
+    # Signature and other JWT validations remain enabled.
+    try:
+        access_token_data = decode_token(
+            access_token,
+            allow_expired=True
+        )
+
+    except Exception:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid access token."
+        }), 400
+
+    # Verify token type and ownership
+    if (
+        access_token_data.get("type") != "access"
+        or access_token_data.get("sub") != user_id
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid access token."
+        }), 400
+
+    access_jti = access_token_data["jti"]
+    refresh_jti = refresh_token_data["jti"]
+
+    try:
+        existing_access = RevokedToken.query.filter_by(
+            jti=access_jti
+        ).first()
+
+        existing_refresh = RevokedToken.query.filter_by(
+            jti=refresh_jti
+        ).first()
+
+        if existing_access or existing_refresh:
+            return jsonify({
+                "status": "error",
+                "message": "Token has already been revoked."
+            }), 400
+
+        db.session.add_all([
+            RevokedToken(
+                jti=access_jti,
+                token_type="access"
+            ),
+            RevokedToken(
+                jti=refresh_jti,
+                token_type="refresh"
+            )
+        ])
+
+        db.session.commit()
+
+        return jsonify({
+            "status": "success",
+            "message": "Logged out successfully."
+        }), 200
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception("Logout failed.")
+
+        return jsonify({
+            "status": "error",
+            "message": "Unable to log out."
+        }), 500
 
 # =====================================
 # FORGOT PASSWORD API

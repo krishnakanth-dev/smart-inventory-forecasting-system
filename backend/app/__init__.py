@@ -42,16 +42,28 @@ def create_app():
 
     # Import models after initializing db
     from app.models import (
-    Business,
-    User,
-    Product,
-    Inventory,
-    Sale,
-    Forecast,
-    ReorderRecommendation,
-    SalesImportBatch,
-    SalesDataCompleteness
-)
+        Business,
+        User,
+        Product,
+        Inventory,
+        Sale,
+        Forecast,
+        ReorderRecommendation,
+        SalesImportBatch,
+        SalesDataCompleteness,
+        RevokedToken
+    )
+    # Reject revoked JWT access and refresh tokens
+    @jwt.token_in_blocklist_loader
+    def check_if_token_revoked(jwt_header, jwt_payload):
+        token_jti = jwt_payload["jti"]
+
+        revoked_token = RevokedToken.query.filter_by(
+            jti=token_jti
+        ).first()
+
+        return revoked_token is not None
+
     from app.routes.auth import auth_bp
     from app.routes.products import products_bp
     from app.routes.inventory import inventory_bp

@@ -1,4 +1,4 @@
-from app import create_app
+﻿from app import create_app
 
 from app.ml.data_loader import load_sales_data
 from app.ml.preprocessing import prepare_daily_demand
@@ -9,7 +9,7 @@ app = create_app()
 
 with app.app_context():
 
-    business_id = 1
+    business_id = 5
 
     sales_data = load_sales_data(business_id)
 

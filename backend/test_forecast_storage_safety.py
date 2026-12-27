@@ -1,83 +1,62 @@
+import unittest
 from unittest.mock import patch
-from sqlalchemy import text
 
 from app import create_app, db
-from app.models import Forecast, Product
 from app.ml.forecast_storage import save_forecasts
 
 
-app = create_app()
+class ForecastStorageSafetyTests(unittest.TestCase):
 
-with app.app_context():
+    def setUp(self):
+        self.app = create_app()
+        self.app_context = self.app.app_context()
+        self.app_context.push()
 
-    database = db.session.execute(
-        text("SELECT DATABASE()")
-    ).scalar()
+    def tearDown(self):
+        db.session.remove()
+        self.app_context.pop()
 
-    print("Connected database:", database)
+    def test_failed_generation_does_not_modify_database(self):
 
-    if database != "smart_inventory_test_db":
-        raise RuntimeError("SAFETY STOP: Wrong database!")
+        with (
+            patch(
+                "app.ml.forecast_storage.generate_forecast",
+                side_effect=ValueError(
+                    "Insufficient verified historical demand."
+                )
+            ) as generate,
+            patch(
+                "app.ml.forecast_storage.db.session.add"
+            ) as add,
+            patch(
+                "app.ml.forecast_storage.db.session.commit"
+            ) as commit,
+            patch(
+                "app.ml.forecast_storage.db.session.rollback"
+            ) as rollback
+        ):
 
-    business_id = 5
-
-    products = Product.query.filter_by(
-        business_id=business_id
-    ).all()
-
-    if not products:
-        raise RuntimeError("No test products found.")
-
-    def count_forecasts():
-        return (
-            db.session.query(Forecast)
-            .join(Product, Forecast.product_id == Product.product_id)
-            .filter(Product.business_id == business_id)
-            .count()
-        )
-
-    before = count_forecasts()
-
-    print("Forecast records before:", before)
-
-    failures = 0
-
-    with patch(
-        "app.ml.forecast_storage.generate_forecast",
-        side_effect=ValueError(
-            "Insufficient verified historical demand."
-        )
-    ):
-
-        for product in products:
-
-            try:
+            with self.assertRaises(ValueError):
                 save_forecasts(
-                    business_id=business_id,
-                    product_id=product.product_id,
+                    business_id=999,
+                    product_id=999,
                     forecast_days=7
                 )
 
-                print("ERROR: Expected failure was not raised.")
+            generate.assert_called_once_with(
+                business_id=999,
+                product_id=999,
+                forecast_days=7
+            )
 
-            except ValueError as error:
+            add.assert_not_called()
+            commit.assert_not_called()
+            rollback.assert_not_called()
 
-                failures += 1
-
-                print(
-                    f"PASS: {product.product_name} rejected:",
-                    error
-                )
-
-    after = count_forecasts()
-
-    print("\nForecast records after:", after)
-
-    if before == after and failures == len(products):
-        print("\nPASS: Failed forecasts did not modify forecast records.")
-    else:
-        raise AssertionError(
-            "Forecast storage safety test failed."
+        print(
+            "PASS: Failed forecast generation caused no database writes."
         )
 
-    db.session.remove()
+
+if __name__ == "__main__":
+    unittest.main()

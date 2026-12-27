@@ -67,7 +67,8 @@ def generate_forecast(business_id, product_id, forecast_days=7):
         product_history["date"].max()
     ).date()
 
-    # 5. Use saved ML model when enough verified history exists
+        # 5. Use the selected verified forecasting method
+    # when enough verified history exists.
     if history_days >= 15:
 
         try:
@@ -86,68 +87,96 @@ def generate_forecast(business_id, product_id, forecast_days=7):
                 product_history["date"].max()
             )
 
+            model_type = metadata["model_type"]
+            model_name = metadata["model_name"]
+
             for day in range(1, forecast_days + 1):
 
                 forecast_date = last_date + pd.Timedelta(
                     days=day
                 )
 
-                features = {
-                    "lag_1": history[-1],
-                    "lag_2": history[-2],
-                    "lag_3": history[-3],
-                    "lag_7": history[-7],
-                    "lag_14": history[-14],
+                if model_type == "baseline":
 
-                    "rolling_mean_7": sum(
+                    if model_name != "Moving Average":
+                        raise ValueError(
+                            "Unsupported baseline forecasting method."
+                        )
+
+                    # Seven-day Moving Average.
+                    predicted_demand = sum(
                         history[-7:]
-                    ) / 7,
+                    ) / 7
 
-                    "rolling_mean_14": sum(
-                        history[-14:]
-                    ) / 14,
+                    data_source = "verified_baseline"
 
-                    "day_of_week": forecast_date.dayofweek,
-                    "day_of_month": forecast_date.day,
-                    "month": forecast_date.month,
+                elif model_type == "ml":
 
-                    "is_weekend": int(
-                        forecast_date.dayofweek >= 5
-                    ),
+                    features = {
+                        "lag_1": history[-1],
+                        "lag_2": history[-2],
+                        "lag_3": history[-3],
+                        "lag_7": history[-7],
+                        "lag_14": history[-14],
 
-                    "season": {
-                        1: 0, 2: 0, 11: 0, 12: 0,
-                        3: 1, 4: 1, 5: 1,
-                        6: 2, 7: 2, 8: 2, 9: 2,
-                        10: 3
-                    }[forecast_date.month],
+                        "rolling_mean_7": sum(
+                            history[-7:]
+                        ) / 7,
 
-                    "is_month_start": int(
-                        forecast_date.day <= 5
+                        "rolling_mean_14": sum(
+                            history[-14:]
+                        ) / 14,
+
+                        "day_of_week": forecast_date.day_of_week,
+                        "day_of_month": forecast_date.day,
+                        "month": forecast_date.month,
+
+                        "is_weekend": int(
+                            forecast_date.day_of_week >= 5
+                        ),
+
+                        "season": {
+                            1: 0, 2: 0, 11: 0, 12: 0,
+                            3: 1, 4: 1, 5: 1,
+                            6: 2, 7: 2, 8: 2, 9: 2,
+                            10: 3
+                        }[forecast_date.month],
+
+                        "is_month_start": int(
+                            forecast_date.day <= 5
+                        )
+                    }
+
+                    input_data = pd.DataFrame(
+                        [[features[column] for column in FEATURE_COLUMNS]],
+                        columns=FEATURE_COLUMNS
                     )
-                }
 
-                input_data = pd.DataFrame(
-                    [[features[column] for column in FEATURE_COLUMNS]],
-                    columns=FEATURE_COLUMNS
-                )
+                    predicted_demand = float(
+                        model.predict(input_data)[0]
+                    )
 
-                predicted_demand = float(
-                    model.predict(input_data)[0]
-                )
+                    data_source = "verified_ml"
 
+                else:
+                    raise ValueError(
+                        "Unknown forecasting model type."
+                    )
+
+                # Demand cannot be negative.
                 predicted_demand = round(
                     max(0, predicted_demand), 2
                 )
 
+                # Include each prediction in subsequent calculations.
                 history.append(predicted_demand)
 
                 predictions.append({
                     "business_id": business_id,
                     "product_id": product_id,
                     "product_name": target_product.product_name,
-                    "model_name": metadata["model_name"],
-                    "data_source": "verified_ml",
+                    "model_name": model_name,
+                    "data_source": data_source,
                     "forecast_date": forecast_date.date(),
                     "predicted_demand": predicted_demand
                 })
@@ -155,15 +184,20 @@ def generate_forecast(business_id, product_id, forecast_days=7):
             return predictions
 
         except FileNotFoundError:
-            print("Saved model not found. Using verified-data fallback.")
+            print(
+                "Saved forecasting method not found. "
+                "Using verified-data fallback."
+            )
 
         except ValueError as error:
+
             error_message = str(error)
 
             if (
                 "not trained using the verified-data pipeline"
                 in error_message
-                or "previous data pipeline" in error_message
+                or "previous data pipeline"
+                in error_message
             ):
                 print(
                     "Incompatible model detected. "

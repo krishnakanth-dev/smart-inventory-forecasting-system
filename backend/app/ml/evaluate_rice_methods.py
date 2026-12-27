@@ -42,11 +42,11 @@ def create_future_features(past_demand, forecast_date):
         "rolling_mean_7": past_demand.tail(7).mean(),
         "rolling_mean_14": past_demand.tail(14).mean(),
 
-        "day_of_week": date.dayofweek,
+        "day_of_week": date.day_of_week,
         "day_of_month": date.day,
         "month": date.month,
 
-        "is_weekend": int(date.dayofweek >= 5),
+        "is_weekend": int(date.day_of_week >= 5),
         "season": get_season(date.month),
         "is_month_start": int(date.day <= 5),
     }

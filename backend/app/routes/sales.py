@@ -1,6 +1,9 @@
-from app.services.reorder_service import calculate_maximum_stock
+from app.services.reorder_service import (
+    calculate_maximum_stock_from_verified_history
+)
 from app.ml.data_loader import load_sales_data
-from app.ml.preprocessing import prepare_daily_demand
+from app.ml.verified_data import prepare_verified_daily_demand
+
 from app.ml.train_model import train_models_for_business
 
 from flask import Blueprint, request, jsonify, send_file
@@ -348,20 +351,29 @@ def validate_sales_import_date(value):
 
     try:
         if isinstance(value, datetime):
-            return value.date()
+            sale_date = value.date()
 
-        if isinstance(value, date):
-            return value
+        elif isinstance(value, date):
+            sale_date = value
 
-        if isinstance(value, str):
-            return date.fromisoformat(value.strip())
+        elif isinstance(value, str):
+            sale_date = date.fromisoformat(value.strip())
 
-        raise ValueError()
+        else:
+            raise ValueError()
 
     except (ValueError, TypeError):
         raise ValueError(
             "Sale Date must be a valid date in YYYY-MM-DD format."
         )
+
+    # Future sales dates are not allowed.
+    if sale_date > date.today():
+        raise ValueError(
+            "Sale Date cannot be in the future."
+        )
+
+    return sale_date
 
 
 def calculate_sales_import_hash(sales_rows):
@@ -901,6 +913,12 @@ def add_sale():
                 "message": "sale_date must be in YYYY-MM-DD format"
             }), 400
 
+    # Reject future sale dates.
+    if sale_date > date.today():
+        return jsonify({
+            "status": "error",
+            "message": "Sale date cannot be in the future."
+        }), 400
     # Verify that product belongs to authenticated user's business
     product = Product.query.filter_by(
         product_id=product_id,
@@ -959,10 +977,34 @@ def add_sale():
 
         db.session.commit()
 
-        # 2. Retrieve MySQL-generated total_amount
-        db.session.refresh(new_sale)
+        # 2. Preserve committed sale details.
+        # The sale transaction has already succeeded.
+        committed_sale_id = new_sale.sale_id
+        committed_product_id = new_sale.product_id
+        committed_quantity = new_sale.quantity_sold
+        committed_unit_price = new_sale.unit_price
+        committed_sale_date = new_sale.sale_date
+        committed_product_name = product.product_name
 
-        # 3. Recalculate maximum stock using updated sales history
+        # Calculate a fallback for the MySQL-generated total.
+        committed_total_amount = (
+            committed_unit_price * committed_quantity
+        )
+
+        # Try retrieving the database-generated total.
+        # A refresh failure must not make a committed sale
+        # appear unsuccessful.
+        try:
+            db.session.refresh(new_sale)
+
+            if new_sale.total_amount is not None:
+                committed_total_amount = new_sale.total_amount
+
+        except Exception:
+            db.session.rollback()
+
+
+        # 3. Recalculate maximum stock using verified sales history
         maximum_stock_updated = False
 
         try:
@@ -970,7 +1012,11 @@ def add_sale():
 
             if not sales_data.empty:
 
-                daily_data = prepare_daily_demand(sales_data)
+                daily_data = prepare_verified_daily_demand(
+                    business_id=user.business_id,
+                    sales_data=sales_data,
+                    product_id=product_id
+                )
 
                 product_history = daily_data[
                     daily_data["product_id"] == product_id
@@ -978,11 +1024,13 @@ def add_sale():
 
                 if len(product_history) >= 2:
 
-                    maximum_stock_data = calculate_maximum_stock(
-                        product_history=product_history,
-                        lead_time=product.supplier_lead_time,
-                        service_level_z=1.65,
-                        review_period=7
+                    maximum_stock_data = (
+                        calculate_maximum_stock_from_verified_history(
+                            product_history=product_history,
+                            lead_time=product.supplier_lead_time,
+                            service_level_z=1.65,
+                            review_period=7
+                        )
                     )
 
                     # Update maximum stock
@@ -1004,13 +1052,13 @@ def add_sale():
         "message": "Sale recorded successfully!",
         "maximum_stock_updated": maximum_stock_updated,
         "sale": {
-            "sale_id": new_sale.sale_id,
-            "product_id": new_sale.product_id,
-            "product_name": product.product_name,
-            "quantity_sold": new_sale.quantity_sold,
-            "unit_price": str(new_sale.unit_price),
-            "total_amount": str(new_sale.total_amount),
-            "sale_date": new_sale.sale_date.isoformat()
+            "sale_id": committed_sale_id,
+            "product_id": committed_product_id,
+            "product_name": committed_product_name,
+            "quantity_sold": committed_quantity,
+            "unit_price": str(committed_unit_price),
+            "total_amount": str(committed_total_amount),
+            "sale_date": committed_sale_date.isoformat()
         }
     }), 201
 

@@ -1,74 +1,42 @@
-import numpy as np
-
-from app import create_app
-
-from app.ml.data_loader import load_sales_data
-from app.ml.preprocessing import prepare_daily_demand
-from app.ml.features import create_features
-from app.ml.dataset import FEATURE_COLUMNS
-
-from app.ml.model_manager import load_saved_model
+﻿from app.ml.model_manager import load_saved_model
 
 
-app = create_app()
+BUSINESS_ID = 5
 
-with app.app_context():
+PRODUCTS = {
+    21: "Shirt A",
+    22: "Shirt B",
+    23: "Shirt C"
+}
 
-    business_id = 1
 
-    # Step 1: Load historical sales data
-    sales_data = load_sales_data(business_id)
+def test_legacy_models_are_rejected():
 
-    # Step 2: Preprocess daily demand
-    processed_data = prepare_daily_demand(sales_data)
-
-    # Step 3: Generate features
-    featured_data = create_features(processed_data)
-
-    print("\nLOADED MODEL PREDICTIONS")
+    print("\nLEGACY MODEL SAFETY TEST")
     print("=" * 60)
 
-    # Step 4: Load and test each product model
-    for product_id in sorted(featured_data["product_id"].unique()):
+    for product_id, product_name in PRODUCTS.items():
 
-        product_data = featured_data[
-            featured_data["product_id"] == product_id
-        ].copy()
+        print(f"\nTesting {product_name} (Product {product_id})")
 
-        product_data = product_data.dropna(
-            subset=FEATURE_COLUMNS
-        )
+        try:
+            load_saved_model(BUSINESS_ID, product_id)
 
-        if product_data.empty:
-            print(f"No valid features for product ID {product_id}")
-            continue
+        except ValueError as error:
 
-        # Get the latest available feature record
-        latest_record = product_data.iloc[-1]
+            assert "not trained using the verified-data pipeline" in str(error), (
+                f"Unexpected rejection reason: {error}"
+            )
 
-        # Load saved model and metadata
-        model, metadata = load_saved_model(
-            business_id,
-            product_id
-        )
+            print("PASS: Legacy model correctly rejected.")
 
-        # Prepare prediction input
-        input_data = latest_record[FEATURE_COLUMNS].to_frame().T
+        else:
+            raise AssertionError(
+                f"Unsafe legacy model accepted: {product_name}"
+            )
 
-        # Generate prediction
-        prediction = float(model.predict(input_data)[0])
+    print("\nSUCCESS: All legacy models correctly rejected!")
 
-        # Demand cannot be negative
-        prediction = max(0, prediction)
 
-        assert np.isfinite(prediction), "Invalid prediction!"
-
-        assert metadata["business_id"] == business_id
-        assert metadata["product_id"] == product_id
-
-        print(f"\nProduct: {metadata['product_name']}")
-        print(f"Model: {metadata['model_name']}")
-        print(f"Predicted next-day demand: {prediction:.2f} units")
-        print("Model loading: Successful")
-
-    print("\nAll saved models loaded and tested successfully!")
+if __name__ == "__main__":
+    test_legacy_models_are_rejected()

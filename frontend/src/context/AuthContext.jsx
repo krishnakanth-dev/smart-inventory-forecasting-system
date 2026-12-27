@@ -10,9 +10,25 @@ export function AuthProvider({ children }) {
   )
 
   useEffect(() => {
+    const handleSessionExpired = () => {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      setUser(null)
+      setLoading(false)
+    }
+
+    window.addEventListener('auth:session-expired', handleSessionExpired)
+
     const token = localStorage.getItem('access_token')
 
-    if (!token) return
+    if (!token) {
+      return () => {
+        window.removeEventListener(
+          'auth:session-expired',
+          handleSessionExpired
+        )
+      }
+    }
 
     authAPI
       .getProfile()
@@ -21,17 +37,26 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {
         localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
         setUser(null)
       })
       .finally(() => {
         setLoading(false)
       })
+
+    return () => {
+      window.removeEventListener(
+        'auth:session-expired',
+        handleSessionExpired
+      )
+    }
   }, [])
 
-    const login = async (credentials) => {
+  const login = async (credentials) => {
     const data = await authAPI.login(credentials)
 
     localStorage.setItem('access_token', data.access_token)
+    localStorage.setItem('refresh_token', data.refresh_token)
 
     try {
       const profile = await authAPI.getProfile()
@@ -39,17 +64,31 @@ export function AuthProvider({ children }) {
       return data
     } catch (error) {
       localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
       setUser(null)
       throw error
     }
   }
+
   const register = async (userData) => {
     return await authAPI.register(userData)
   }
 
-  const logout = () => {
-    localStorage.removeItem('access_token')
-    setUser(null)
+  const logout = async () => {
+    const accessToken = localStorage.getItem('access_token')
+    const refreshToken = localStorage.getItem('refresh_token')
+
+    try {
+      if (accessToken && refreshToken) {
+        await authAPI.logout(accessToken, refreshToken)
+      }
+    } catch (error) {
+      console.error('Server logout failed:', error)
+    } finally {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      setUser(null)
+    }
   }
 
   return (

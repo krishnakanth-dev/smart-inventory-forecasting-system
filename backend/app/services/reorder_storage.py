@@ -9,7 +9,6 @@ def save_reorder_recommendation(recommendation):
 
     # No purchase is necessary when recommended quantity is zero
     if recommended_quantity <= 0:
-        db.session.commit()
         return {
             "saved": False,
             "message": "No reorder required.",

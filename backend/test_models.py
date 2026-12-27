@@ -1,4 +1,4 @@
-import pandas as pd
+﻿import pandas as pd
 from app import create_app
 
 from app.ml.data_loader import load_sales_data
@@ -12,7 +12,7 @@ app = create_app()
 
 with app.app_context():
 
-    business_id = 1
+    business_id = 5
 
     # Step 1: Load historical data.
     sales_data = load_sales_data(business_id)

@@ -6,7 +6,7 @@ app = create_app()
 
 with app.app_context():
 
-    business_id = 1
+    business_id = 5
 
     # Step 1: Load historical sales from MySQL
     sales_data = load_sales_data(business_id)

@@ -7,3 +7,4 @@ from app.models.forecast import Forecast
 from app.models.reorder_recommendation import ReorderRecommendation
 from app.models.sales_import_batch import SalesImportBatch
 from app.models.sales_data_completeness import SalesDataCompleteness
+from app.models.revoked_token import RevokedToken

@@ -66,14 +66,14 @@ def create_features(processed_data):
     )
 
     # Calendar features
-    df["day_of_week"] = df["date"].dt.dayofweek
+    df["day_of_week"] = df["date"].dt.day_of_week
     df["day_of_month"] = df["date"].dt.day
     df["month"] = df["date"].dt.month
 
     # Weekend feature
     # Monday = 0, Saturday = 5, Sunday = 6
     df["is_weekend"] = (
-        df["date"].dt.dayofweek >= 5
+        df["date"].dt.day_of_week >= 5
     ).astype(int)
 
     # Seasonal feature

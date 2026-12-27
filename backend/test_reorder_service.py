@@ -6,9 +6,9 @@ app = create_app()
 
 with app.app_context():
 
-    business_id = 1
+    business_id = 5
 
-    product_ids = [1, 2, 3, 4, 5]
+    product_ids = [21, 22, 23, 24, 25]
 
     print("\nREORDER RECOMMENDATION RESULTS")
     print("=" * 65)

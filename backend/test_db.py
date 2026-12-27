@@ -1,34 +1,26 @@
-import os
-import pymysql
+from app import create_app, db
+from sqlalchemy import text
 
-from dotenv import load_dotenv
+app = create_app()
 
-load_dotenv()
+with app.app_context():
 
-try:
+    # Safety checks: refuse to connect unless the test database is selected.
+    if not app.config.get("USE_TEST_DATABASE"):
+        raise RuntimeError("SAFETY ERROR: Test database is not enabled.")
 
-    connection = pymysql.connect(
-        host=os.getenv("DB_HOST"),
-        port=int(os.getenv("DB_PORT", 3306)),
-        user=os.getenv("DB_USER"),
-        password=os.getenv("DB_PASSWORD"),
-        database=os.getenv("DB_NAME")
-    )
+    expected_database = "smart_inventory_test_db"
+
+    if app.config.get("DB_NAME") != expected_database:
+        raise RuntimeError("SAFETY ERROR: Unexpected database selected.")
+
+    result = db.session.execute(
+        text("SELECT DATABASE(), VERSION()")
+    ).fetchone()
 
     print("Database Connected Successfully!")
+    print("Database:", result[0])
+    print("MySQL Version:", result[1])
 
-    with connection.cursor() as cursor:
-
-        cursor.execute("SELECT DATABASE(), VERSION()")
-
-        result = cursor.fetchone()
-
-        print("Database:", result[0])
-        print("MySQL Version:", result[1])
-
-    connection.close()
-
-except Exception as e:
-
-    print("Database Connection Failed!")
-    print("Error:", e)
+    if result[0] != expected_database:
+        raise RuntimeError("SAFETY ERROR: Connected to an unexpected database.")

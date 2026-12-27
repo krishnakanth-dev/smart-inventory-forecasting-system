@@ -16,10 +16,10 @@ with app.app_context():
         text("SELECT DATABASE()")
     ).scalar()
 
-    if database != "smart_inventory_test_db":
+    if database != "test":
         raise RuntimeError("Wrong database. Test cancelled.")
 
-    business_id = 5
+    business_id = 120001
 
     # 1. Load sales
     sales_data = load_sales_data(business_id)

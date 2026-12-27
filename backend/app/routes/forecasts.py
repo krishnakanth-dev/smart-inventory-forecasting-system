@@ -3,9 +3,13 @@ from datetime import date, timedelta
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
+from sqlalchemy import func
+
+from app import db
 from app.models import (
     User,
     Product,
+    Sale,
     Forecast,
     SalesDataCompleteness
 )
@@ -69,14 +73,59 @@ def get_forecasting_readiness():
 
     product_results = []
 
+    # Find the earliest sale date for each product within
+    # the latest consecutive verified business period.
+    historical_sales = {}
+
+    if yesterday_verified:
+        sales_start_dates = (
+            db.session.query(
+                Sale.product_id,
+                func.min(Sale.sale_date).label("first_sale_date")
+            )
+            .join(
+                Product,
+                Product.product_id == Sale.product_id
+            )
+            .filter(
+                Product.business_id == user.business_id,
+                Sale.sale_date >= consecutive_start,
+                Sale.sale_date <= yesterday
+            )
+            .group_by(Sale.product_id)
+            .all()
+        )
+
+        historical_sales = {
+            row.product_id: row.first_sale_date
+            for row in sales_start_dates
+        }
+
     for product in products:
 
-        product_created_date = product.created_at.date()
-
-        product_start_date = max(
-            consecutive_start,
-            product_created_date
+        product_created_date = (
+            product.created_at.date()
+            if product.created_at is not None
+            else consecutive_start
         )
+
+        earliest_sale_date = historical_sales.get(
+            product.product_id
+        )
+
+        if earliest_sale_date is not None:
+            product_start_date = max(
+                consecutive_start,
+                min(
+                    product_created_date,
+                    earliest_sale_date
+                )
+            )
+        else:
+            product_start_date = max(
+                consecutive_start,
+                product_created_date
+            )
 
         product_verified_days = (
             max(0, (yesterday - product_start_date).days + 1)

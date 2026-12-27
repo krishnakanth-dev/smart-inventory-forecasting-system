@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from sqlalchemy.engine import URL
+from datetime import timedelta
 
 load_dotenv()
 
@@ -76,7 +77,9 @@ class Config:
         raise RuntimeError(
             "JWT_SECRET_KEY is missing from the .env file."
         )
-
+    # JWT token expiry settings
+    JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
+    JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=7)
     # =====================================
     # EMAIL CONFIGURATION
     # =====================================
