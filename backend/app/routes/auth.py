@@ -12,8 +12,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from app import db, limiter
 from app.models import Business, User, RevokedToken
 
-import smtplib
-from email.message import EmailMessage
+import json
+from urllib.request import Request, urlopen
 
 import hashlib
 import hmac
@@ -641,45 +641,43 @@ def forgot_password():
             f"/reset-password?token={token}"
         )
 
-        message = EmailMessage()
+        emailjs_config = {
+            "service_id": current_app.config["EMAILJS_SERVICE_ID"],
+            "template_id": current_app.config["EMAILJS_TEMPLATE_ID"],
+            "user_id": current_app.config["EMAILJS_PUBLIC_KEY"],
+            "accessToken": current_app.config["EMAILJS_PRIVATE_KEY"],
+            "template_params": {
+                "email": user.email,
+                "link": reset_link
+            }
+        }
 
-        message["Subject"] = "Smart Inventory System - Password Reset"
-        message["From"] = current_app.config["MAIL_USERNAME"]
-        message["To"] = user.email
+        required_settings = [
+            emailjs_config["service_id"],
+            emailjs_config["template_id"],
+            emailjs_config["user_id"],
+            emailjs_config["accessToken"]
+        ]
 
-        expiry_minutes = current_app.config["RESET_TOKEN_EXPIRY_MINUTES"]
+        if not all(required_settings):
+            raise RuntimeError("EmailJS configuration is incomplete.")
 
-        message.set_content(
-    f"""
-Hello {user.full_name},
+        email_data = json.dumps(emailjs_config).encode("utf-8")
 
-We received a request to reset your Smart Inventory System password.
+        email_request = Request(
+            current_app.config["EMAILJS_API_URL"],
+            data=email_data,
+            headers={
+                "Content-Type": "application/json"
+            },
+            method="POST"
+        )
 
-Click the link below to reset your password:
-
-{reset_link}
-
-This link expires in {expiry_minutes} minutes.
-
-If you did not request this, please ignore this email.
-
-Smart Inventory System
-"""
-)
-
-        with smtplib.SMTP(
-            current_app.config["MAIL_SERVER"],
-            current_app.config["MAIL_PORT"]
-        ) as server:
-
-            server.starttls()
-
-            server.login(
-                current_app.config["MAIL_USERNAME"],
-                current_app.config["MAIL_PASSWORD"]
-            )
-
-            server.send_message(message)
+        with urlopen(email_request, timeout=15) as response:
+            if response.status != 200:
+                raise RuntimeError(
+                    f"EmailJS returned status {response.status}."
+                )
 
         return jsonify({
             "status": "success",

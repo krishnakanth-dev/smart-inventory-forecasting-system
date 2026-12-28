@@ -81,15 +81,16 @@ class Config:
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(minutes=30)
     JWT_REFRESH_TOKEN_EXPIRES = timedelta(days=7)
     # =====================================
-    # EMAIL CONFIGURATION
+    # EMAILJS CONFIGURATION
     # =====================================
 
-    MAIL_SERVER = os.getenv("MAIL_SERVER", "smtp.gmail.com")
-    MAIL_PORT = int(os.getenv("MAIL_PORT", "587"))
-    MAIL_USE_TLS = True
+    EMAILJS_SERVICE_ID = os.getenv("EMAILJS_SERVICE_ID")
+    EMAILJS_TEMPLATE_ID = os.getenv("EMAILJS_TEMPLATE_ID")
+    EMAILJS_PUBLIC_KEY = os.getenv("EMAILJS_PUBLIC_KEY")
+    EMAILJS_PRIVATE_KEY = os.getenv("EMAILJS_PRIVATE_KEY")
 
-    MAIL_USERNAME = os.getenv("MAIL_USERNAME")
-    MAIL_PASSWORD = os.getenv("MAIL_PASSWORD")
+    # EmailJS API endpoint
+    EMAILJS_API_URL = "https://api.emailjs.com/api/v1.0/email/send"
 
     # Password reset token expiry
     RESET_TOKEN_EXPIRY_MINUTES = 15
